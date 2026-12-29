@@ -79,7 +79,7 @@
             color: #555;
             font-weight: 500;
         }
-        input[type="number"] {
+        input[type="number"], input[type="text"] {
             padding: 10px;
             font-size: 1.05rem;
             border: 2px solid #ddd;
@@ -89,6 +89,75 @@
             background: #fff;
             width: 100%;
             box-sizing: border-box;
+        }
+        input[type="text"] {
+            text-align: left;
+            padding-left: 12px;
+        }
+        input[type="number"]:focus, input[type="text"]:focus {
+            border-color: #4a90e2;
+        }
+        .kp-add-group {
+            display: flex;
+            gap: 8px;
+            margin: 1rem 0 0.8rem 0;
+        }
+        .kp-add-btn {
+            flex: 0 0 76px;
+            padding: 10px;
+            font-size: 0.95rem;
+            background: #2c3e50;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .kp-add-btn:hover {
+            background: #1a252f;
+        }
+        .kp-pool-box {
+            text-align: left;
+            background: rgba(0, 0, 0, 0.04);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            min-height: 44px;
+            max-height: 110px;
+            overflow-y: auto;
+        }
+        .kp-pool-empty {
+            font-size: 0.85rem;
+            color: #888;
+            text-align: center;
+            margin: 4px 0;
+        }
+        .kp-pool-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .kp-item-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 4px 8px 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #333;
+        }
+        .kp-item-del {
+            background: transparent;
+            border: none;
+            color: #e53935;
+            font-weight: bold;
+            font-size: 0.95rem;
+            padding: 0 2px;
+            cursor: pointer;
+            line-height: 1;
         }
         .options {
             margin-bottom: 1.2rem;
@@ -167,14 +236,6 @@
         .kp-badge {
             background: #fff3e0;
             color: #e65100;
-        }
-        .item-preview {
-            font-size: 0.85rem;
-            color: #666;
-            margin-bottom: 1rem;
-            background: rgba(0, 0, 0, 0.04);
-            padding: 8px 12px;
-            border-radius: 8px;
         }
         .section { display: none; }
         .section.active { display: block; }
@@ -269,17 +330,27 @@
         </div>
     </div>
 
-    <!-- 2. 킹피스 뽑기 -->
+    <!-- 2. 킹피스 뽑기 (직접 입력 방식) -->
     <div class="section" id="kingPieceSection">
         <h1>⚔️ 킹피스 아이템 뽑기</h1>
-        <div class="item-preview">목록: 해지, 니드호그, 용용, 전설열매, 피닉스의 눈물</div>
+
+        <div class="kp-add-group">
+            <input type="text" id="kpInput" placeholder="아이템 이름 입력 (예: 해지)" onkeydown="if(event.key==='Enter') addKingPieceItem()">
+            <button type="button" class="kp-add-btn" onclick="addKingPieceItem()">추가</button>
+        </div>
+
+        <div class="kp-pool-box">
+            <div class="kp-pool-empty" id="kpPoolEmpty">원하는 킹피스 아이템을 입력하고 추가해보세요!</div>
+            <div class="kp-pool-list" id="kpPoolList"></div>
+        </div>
+
         <label class="options">
             <input type="checkbox" id="kpNoDuplicate" checked> 중복 아이템 제외하기
         </label>
         <div class="result-box" id="kpResult" style="font-size: 2rem; color: #e67e22;">?</div>
         <div class="buttons">
             <button type="button" class="kp-draw-btn" onclick="drawKingPiece()">아이템 뽑기!</button>
-            <button type="button" class="reset-btn" onclick="resetKingPiece()">초기화</button>
+            <button type="button" class="reset-btn" onclick="resetKingPiece()">기록 초기화</button>
         </div>
         <div class="history">
             <strong>뽑힌 아이템:</strong> <span id="kpCount">(0개)</span>
@@ -370,11 +441,69 @@
         updateHistory();
     }
 
-    // 2. 킹피스 뽑기
-    var kingPieceItems = ['해지', '니드호그', '용용', '전설열매', '피닉스의 눈물'];
+    // 2. 킹피스 뽑기 (직접 입력)
+    var kingPieceItems = [];
     var kpDrawnItems = [];
 
+    function renderKpPool() {
+        var list = document.getElementById('kpPoolList');
+        var emptyMsg = document.getElementById('kpPoolEmpty');
+        list.innerHTML = '';
+
+        if (kingPieceItems.length === 0) {
+            emptyMsg.style.display = 'block';
+            return;
+        }
+        emptyMsg.style.display = 'none';
+
+        kingPieceItems.forEach(function(item, idx) {
+            var chip = document.createElement('span');
+            chip.className = 'kp-item-chip';
+
+            var text = document.createTextNode(item);
+            chip.appendChild(text);
+
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'kp-item-del';
+            delBtn.textContent = '×';
+            delBtn.onclick = function() { removeKingPieceItem(idx); };
+            chip.appendChild(delBtn);
+
+            list.appendChild(chip);
+        });
+    }
+
+    function saveKpItems() {
+        try {
+            localStorage.setItem('customKpItems', JSON.stringify(kingPieceItems));
+        } catch (e) {}
+    }
+
+    function addKingPieceItem() {
+        var input = document.getElementById('kpInput');
+        var val = input.value.trim();
+        if (!val) return;
+
+        kingPieceItems.push(val);
+        input.value = '';
+        input.focus();
+        saveKpItems();
+        renderKpPool();
+    }
+
+    function removeKingPieceItem(index) {
+        kingPieceItems.splice(index, 1);
+        saveKpItems();
+        renderKpPool();
+    }
+
     function drawKingPiece() {
+        if (kingPieceItems.length === 0) {
+            alert('먼저 뽑을 킹피스 아이템을 추가해주세요!');
+            return;
+        }
+
         var noDuplicate = document.getElementById('kpNoDuplicate').checked;
         var resultBox = document.getElementById('kpResult');
 
@@ -383,7 +512,7 @@
             : kingPieceItems;
 
         if (pool.length === 0) {
-            alert('모든 아이템을 다 뽑았습니다! 초기화를 눌러주세요.');
+            alert('추가한 모든 아이템을 다 뽑았습니다! 기록 초기화를 눌러주세요.');
             return;
         }
 
@@ -411,8 +540,16 @@
         updateKpHistory();
     }
 
-    // 3. 테마 편집
+    // 3. 테마 편집 및 저장된 목록 불러오기
     window.addEventListener('DOMContentLoaded', function() {
+        try {
+            var savedKp = localStorage.getItem('customKpItems');
+            if (savedKp) {
+                kingPieceItems = JSON.parse(savedKp);
+            }
+        } catch (e) {}
+        renderKpPool();
+
         try {
             var savedBg = localStorage.getItem('customBgImage');
             var savedOpacity = localStorage.getItem('customCardOpacity');
