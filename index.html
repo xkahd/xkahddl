@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>랜덤 번호 뽑기</title>
+    <title>랜덤 뽑기 & 킹피스 뽑기</title>
     <style>
         body {
             font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -28,21 +28,49 @@
             border-radius: 16px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
             width: 90%;
-            max-width: 420px;
+            max-width: 440px;
             text-align: center;
             margin: 20px 0;
             box-sizing: border-box;
         }
+
+        /* 상단 모드 전환 탭 */
+        .mode-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+            background: rgba(0, 0, 0, 0.06);
+            padding: 5px;
+            border-radius: 12px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: transparent;
+            color: #555;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: white;
+            color: #2c3e50;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
         h1 {
             margin-top: 0;
-            font-size: 1.5rem;
+            font-size: 1.45rem;
             color: #2c3e50;
         }
         .input-group {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin: 1.5rem 0;
+            margin: 1.2rem 0;
             gap: 10px;
         }
         .input-box {
@@ -58,7 +86,7 @@
         }
         input[type="number"] {
             padding: 10px;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             border: 2px solid #ddd;
             border-radius: 8px;
             text-align: center;
@@ -72,7 +100,7 @@
             border-color: #4a90e2;
         }
         .options {
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.2rem;
             font-size: 0.95rem;
             display: flex;
             justify-content: center;
@@ -85,16 +113,17 @@
             font-weight: bold;
             color: #4a90e2;
             margin: 1rem 0;
-            min-height: 100px;
-            padding: 10px;
+            min-height: 110px;
+            padding: 12px;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            background: rgba(248, 249, 250, 0.65);
+            background: rgba(248, 249, 250, 0.7);
             border-radius: 12px;
             border: 2px dashed #cbd5e1;
-            word-break: break-all;
-            line-height: 1.2;
+            word-break: keep-all;
+            line-height: 1.3;
         }
         .buttons {
             display: flex;
@@ -103,7 +132,7 @@
         button {
             flex: 1;
             padding: 14px;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             font-weight: bold;
             border: none;
             border-radius: 8px;
@@ -113,19 +142,26 @@
         button:active {
             transform: scale(0.98);
         }
-        #drawBtn {
+        .draw-btn {
             background-color: #4a90e2;
             color: white;
         }
-        #drawBtn:hover {
+        .draw-btn:hover {
             background-color: #357abd;
         }
-        #resetBtn {
+        .kp-draw-btn {
+            background-color: #e67e22;
+            color: white;
+        }
+        .kp-draw-btn:hover {
+            background-color: #d35400;
+        }
+        .reset-btn {
             background-color: #e9ecef;
             color: #495057;
             flex: 0.4;
         }
-        #resetBtn:hover {
+        .reset-btn:hover {
             background-color: #dee2e6;
         }
         .history {
@@ -136,7 +172,7 @@
             border-top: 1px solid rgba(0, 0, 0, 0.1);
             padding-top: 1rem;
         }
-        #historyList {
+        .history-list {
             display: flex;
             flex-wrap: wrap;
             gap: 6px;
@@ -152,6 +188,22 @@
             font-weight: bold;
             font-size: 0.85rem;
         }
+        .kp-badge {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .item-preview {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 1rem;
+            background: rgba(0, 0, 0, 0.04);
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        /* 숨김 처리 */
+        .section { display: none; }
+        .section.active { display: block; }
 
         /* 테마 편집 영역 */
         .theme-section {
@@ -184,4 +236,402 @@
         }
         .file-upload-btn {
             display: inline-block;
-            width: 1
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+            background: #34495e;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        .file-upload-btn:hover {
+            background: #2c3e50;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        .slider-group {
+            margin: 10px 0;
+            font-size: 0.85rem;
+            color: #555;
+        }
+        .slider-group input[type="range"] {
+            width: 100%;
+            margin-top: 5px;
+            cursor: pointer;
+        }
+        #bgStatus {
+            font-size: 0.8rem;
+            color: #2e7d32;
+            margin-top: 4px;
+            min-height: 16px;
+        }
+        #resetBgBtn {
+            width: 100%;
+            padding: 8px;
+            font-size: 0.85rem;
+            background: #ffebee;
+            color: #c62828;
+            margin-top: 5px;
+        }
+        #resetBgBtn:hover {
+            background: #ffcdd2;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="mainCard">
+    <!-- 모드 전환 버튼 -->
+    <div class="mode-tabs">
+        <button class="tab-btn active" id="tabNumber" onclick="switchMode('number')">🎲 번호 뽑기</button>
+        <button class="tab-btn" id="tabKingPiece" onclick="switchMode('kingpiece')">⚔️ 킹피스 뽑기</button>
+    </div>
+
+    <!-- 1. 기본 번호 뽑기 섹션 -->
+    <div class="section active" id="numberSection">
+        <h1>🎲 랜덤 번호 뽑기</h1>
+        
+        <div class="input-group">
+            <div class="input-box">
+                <label for="minNum">시작 번호</label>
+                <input type="number" id="minNum" value="1" step="1">
+            </div>
+            <span style="font-size: 1.2rem; margin-top: 20px;">~</span>
+            <div class="input-box">
+                <label for="maxNum">끝 번호</label>
+                <input type="number" id="maxNum" value="10" step="1">
+            </div>
+        </div>
+
+        <label class="options">
+            <input type="checkbox" id="noDuplicate" checked> 중복 번호 제외하기
+        </label>
+
+        <div class="result-box" id="result">?</div>
+
+        <div class="buttons">
+            <button class="draw-btn" onclick="drawNumber()">번호 뽑기!</button>
+            <button class="reset-btn" onclick="resetHistory()">초기화</button>
+        </div>
+
+        <div class="history">
+            <strong>뽑힌 기록:</strong> <span id="count">(0개)</span>
+            <div class="history-list" id="historyList"></div>
+        </div>
+    </div>
+
+    <!-- 2. 킹피스 아이템 뽑기 섹션 (버튼을 눌러야만 표시됨) -->
+    <div class="section" id="kingPieceSection">
+        <h1>⚔️ 킹피스 아이템 뽑기</h1>
+
+        <div class="item-preview">
+            목록: 해지, 니드호그, 용용, 전설열매, 피닉스의 눈물
+        </div>
+
+        <label class="options">
+            <input type="checkbox" id="kpNoDuplicate" checked> 중복 아이템 제외하기
+        </label>
+
+        <div class="result-box" id="kpResult" style="font-size: 2rem; color: #e67e22;">?</div>
+
+        <div class="buttons">
+            <button class="kp-draw-btn" onclick="drawKingPiece()">아이템 뽑기!</button>
+            <button class="reset-btn" onclick="resetKingPiece()">초기화</button>
+        </div>
+
+        <div class="history">
+            <strong>뽑힌 아이템:</strong> <span id="kpCount">(0개)</span>
+            <div class="history-list" id="kpHistoryList"></div>
+        </div>
+    </div>
+
+    <!-- 테마 편집 메뉴 (공통) -->
+    <div class="theme-section">
+        <button class="theme-toggle-btn" onclick="toggleThemeMenu()">🎨 배경 테마 편집</button>
+        <div class="theme-controls" id="themeControls">
+            <label class="file-upload-btn" for="bgInput">🖼️ 배경 사진 선택</label>
+            <input type="file" id="bgInput" accept="image/*" onchange="changeBackground(event)">
+            <div id="bgStatus"></div>
+            
+            <div class="slider-group">
+                <label for="opacitySlider">카드 불투명도: <span id="opacityVal">88%</span></label>
+                <input type="range" id="opacitySlider" min="30" max="100" value="88" oninput="changeOpacity(this.value)">
+            </div>
+
+            <button id="resetBgBtn" onclick="resetBackground()">기본 배경으로 되돌리기</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* 탭 전환 로직 */
+    function switchMode(mode) {
+        const numberSection = document.getElementById('numberSection');
+        const kpSection = document.getElementById('kingPieceSection');
+        const tabNumber = document.getElementById('tabNumber');
+        const tabKp = document.getElementById('tabKingPiece');
+
+        if (mode === 'number') {
+            numberSection.classList.add('active');
+            kpSection.classList.remove('active');
+            tabNumber.classList.add('active');
+            tabKp.classList.remove('active');
+        } else {
+            numberSection.classList.remove('active');
+            kpSection.classList.add('active');
+            tabNumber.classList.remove('active');
+            tabKp.classList.add('active');
+        }
+    }
+
+    /* =========================
+       1. 숫자 뽑기 로직
+    ========================== */
+    let drawnNumbers = [];
+    let drawnSet = new Set();
+
+    function getRandomBigInt(min, max) {
+        const range = max - min + 1n;
+        const bits = range.toString(2).length;
+        const bytes = Math.ceil(bits / 8);
+        const maxVal = (1n << BigInt(bytes * 8));
+        const limit = maxVal - (maxVal % range);
+        const buffer = new Uint8Array(bytes);
+
+        let rand;
+        do {
+            crypto.getRandomValues(buffer);
+            rand = 0n;
+            for (const byte of buffer) {
+                rand = (rand << 8n) + BigInt(byte);
+            }
+        } while (rand >= limit);
+
+        return min + (rand % range);
+    }
+
+    function drawNumber() {
+        const minStr = document.getElementById('minNum').value.trim();
+        const maxStr = document.getElementById('maxNum').value.trim();
+        const noDuplicate = document.getElementById('noDuplicate').checked;
+        const resultBox = document.getElementById('result');
+
+        if (minStr === '' || maxStr === '') {
+            alert('시작 번호와 끝 번호를 모두 입력해주세요!');
+            return;
+        }
+
+        let minBig, maxBig;
+        try {
+            minBig = BigInt(minStr);
+            maxBig = BigInt(maxStr);
+        } catch (e) {
+            alert('정수만 입력해주세요!');
+            return;
+        }
+
+        if (minBig > maxBig) {
+            alert('시작 번호는 끝 번호보다 작거나 같아야 합니다!');
+            return;
+        }
+
+        const totalPossible = maxBig - minBig + 1n;
+
+        if (noDuplicate) {
+            let drawnInRangeCount = 0n;
+            for (const numStr of drawnSet) {
+                const n = BigInt(numStr);
+                if (n >= minBig && n <= maxBig) {
+                    drawnInRangeCount++;
+                }
+            }
+            if (drawnInRangeCount >= totalPossible) {
+                alert('설정된 범위의 모든 번호를 다 뽑았습니다! 초기화를 눌러주세요.');
+                return;
+            }
+        }
+
+        let randomNum, randomStr;
+        do {
+            randomNum = getRandomBigInt(minBig, maxBig);
+            randomStr = randomNum.toString();
+        } while (noDuplicate && drawnSet.has(randomStr));
+
+        if (randomStr.length > 15) resultBox.style.fontSize = '1.8rem';
+        else if (randomStr.length > 9) resultBox.style.fontSize = '2.5rem';
+        else if (randomStr.length > 5) resultBox.style.fontSize = '3.2rem';
+        else resultBox.style.fontSize = '4rem';
+
+        resultBox.textContent = randomStr;
+        drawnNumbers.push(randomStr);
+        drawnSet.add(randomStr);
+        updateHistory();
+    }
+
+    function updateHistory() {
+        const historyList = document.getElementById('historyList');
+        const countSpan = document.getElementById('count');
+        historyList.innerHTML = '';
+        drawnNumbers.forEach(num => {
+            const badge = document.createElement('span');
+            badge.className = 'badge';
+            badge.textContent = num;
+            historyList.appendChild(badge);
+        });
+        countSpan.textContent = `(${drawnNumbers.length}개)`;
+    }
+
+    function resetHistory() {
+        drawnNumbers = [];
+        drawnSet.clear();
+        const resultBox = document.getElementById('result');
+        resultBox.textContent = '?';
+        resultBox.style.fontSize = '4rem';
+        updateHistory();
+    }
+
+    /* =========================
+       2. 킹피스 아이템 뽑기 로직
+    ========================== */
+    const kingPieceItems = [
+        '해지',
+        '니드호그',
+        '용용',
+        '전설열매',
+        '피닉스의 눈물'
+    ];
+
+    let kpDrawnItems = [];
+
+    function drawKingPiece() {
+        const noDuplicate = document.getElementById('kpNoDuplicate').checked;
+        const resultBox = document.getElementById('kpResult');
+
+        const availablePool = noDuplicate
+            ? kingPieceItems.filter(item => !kpDrawnItems.includes(item))
+            : kingPieceItems;
+
+        if (availablePool.length === 0) {
+            alert('모든 아이템을 다 뽑았습니다! 초기화를 눌러주세요.');
+            return;
+        }
+
+        const randomIndex = Math.floor(Math.random() * availablePool.length);
+        const picked = availablePool[randomIndex];
+
+        resultBox.textContent = picked;
+        kpDrawnItems.push(picked);
+        updateKpHistory();
+    }
+
+    function updateKpHistory() {
+        const list = document.getElementById('kpHistoryList');
+        const count = document.getElementById('kpCount');
+        list.innerHTML = '';
+
+        kpDrawnItems.forEach(item => {
+            const badge = document.createElement('span');
+            badge.className = 'badge kp-badge';
+            badge.textContent = item;
+            list.appendChild(badge);
+        });
+        count.textContent = `(${kpDrawnItems.length}개)`;
+    }
+
+    function resetKingPiece() {
+        kpDrawnItems = [];
+        document.getElementById('kpResult').textContent = '?';
+        updateKpHistory();
+    }
+
+    /* =========================
+       3. 테마 편집 기능 (공통)
+    ========================== */
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedBg = localStorage.getItem('customBgImage');
+        const savedOpacity = localStorage.getItem('customCardOpacity');
+
+        if (savedBg) {
+            document.body.style.backgroundImage = `url(${savedBg})`;
+            document.getElementById('bgStatus').textContent = '저장된 배경이 적용되어 있습니다.';
+        }
+        if (savedOpacity) {
+            document.getElementById('opacitySlider').value = savedOpacity;
+            changeOpacity(savedOpacity);
+        }
+    });
+
+    function toggleThemeMenu() {
+        document.getElementById('themeControls').classList.toggle('open');
+    }
+
+    function changeBackground(event) {
+        const file = event.target.files[0];
+        const statusEl = document.getElementById('bgStatus');
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const maxDim = 1600;
+                let width = img.width;
+                let height = img.height;
+
+                if (width > maxDim || height > maxDim) {
+                    if (width > height) {
+                        height = Math.round((height * maxDim) / width);
+                        width = maxDim;
+                    } else {
+                        width = Math.round((width * maxDim) / height);
+                        height = maxDim;
+                    }
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+
+                const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                document.body.style.backgroundImage = `url(${compressedDataUrl})`;
+
+                try {
+                    localStorage.setItem('customBgImage', compressedDataUrl);
+                    statusEl.style.color = '#2e7d32';
+                    statusEl.textContent = '배경이 저장되었습니다! (새로고침해도 유지됨)';
+                } catch (err) {
+                    statusEl.style.color = '#c62828';
+                    statusEl.textContent = '현재 화면에 적용됨 (용량이 커서 자동 저장은 생략됨)';
+                }
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function changeOpacity(val) {
+        const alpha = val / 100;
+        document.getElementById('mainCard').style.background = `rgba(255, 255, 255, ${alpha})`;
+        document.getElementById('opacityVal').textContent = `${val}%`;
+        localStorage.setItem('customCardOpacity', val);
+    }
+
+    function resetBackground() {
+        document.body.style.backgroundImage = '';
+        localStorage.removeItem('customBgImage');
+        document.getElementById('bgInput').value = '';
+        document.getElementById('bgStatus').textContent = '';
+        document.getElementById('opacitySlider').value = 88;
+        changeOpacity(88);
+    }
+</script>
+
+</body>
+</html>
