@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>랜덤 번호 뽑기</title>
     <style>
-        /* 전체 레이아웃 및 배경 설정 */
         body {
             font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: #f4f6f8;
@@ -22,7 +21,6 @@
             transition: background-image 0.3s ease;
         }
         .container {
-            /* 배경이 비치는 반투명 유리 효과 */
             background: rgba(255, 255, 255, 0.88);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
@@ -30,10 +28,10 @@
             border-radius: 16px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
             width: 90%;
-            max-width: 400px;
+            max-width: 420px;
             text-align: center;
             margin: 20px 0;
-            position: relative;
+            box-sizing: border-box;
         }
         h1 {
             margin-top: 0;
@@ -66,6 +64,8 @@
             text-align: center;
             outline: none;
             background: rgba(255, 255, 255, 0.9);
+            width: 100%;
+            box-sizing: border-box;
             transition: border-color 0.2s;
         }
         input[type="number"]:focus {
@@ -81,17 +81,20 @@
             cursor: pointer;
         }
         .result-box {
-            font-size: 4.5rem;
+            font-size: 4rem;
             font-weight: bold;
             color: #4a90e2;
             margin: 1rem 0;
-            min-height: 90px;
+            min-height: 100px;
+            padding: 10px;
             display: flex;
             justify-content: center;
             align-items: center;
-            background: rgba(248, 249, 250, 0.85);
+            background: rgba(248, 249, 250, 0.65);
             border-radius: 12px;
             border: 2px dashed #cbd5e1;
+            word-break: break-all;
+            line-height: 1.2;
         }
         .buttons {
             display: flex;
@@ -138,6 +141,8 @@
             flex-wrap: wrap;
             gap: 6px;
             margin-top: 8px;
+            max-height: 120px;
+            overflow-y: auto;
         }
         .badge {
             background: #e3f2fd;
@@ -179,206 +184,4 @@
         }
         .file-upload-btn {
             display: inline-block;
-            width: 100%;
-            box-sizing: border-box;
-            text-align: center;
-            background: #34495e;
-            color: white;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            font-weight: bold;
-            cursor: pointer;
-            margin-bottom: 10px;
-        }
-        .file-upload-btn:hover {
-            background: #2c3e50;
-        }
-        input[type="file"] {
-            display: none;
-        }
-        .slider-group {
-            margin: 10px 0;
-            font-size: 0.85rem;
-            color: #555;
-        }
-        .slider-group input[type="range"] {
-            width: 100%;
-            margin-top: 5px;
-            cursor: pointer;
-        }
-        #resetBgBtn {
-            width: 100%;
-            padding: 8px;
-            font-size: 0.85rem;
-            background: #ffebee;
-            color: #c62828;
-            margin-top: 5px;
-        }
-        #resetBgBtn:hover {
-            background: #ffcdd2;
-        }
-    </style>
-</head>
-<body>
-
-<div class="container" id="mainCard">
-    <h1>🎲 랜덤 번호 뽑기</h1>
-    
-    <div class="input-group">
-        <div class="input-box">
-            <label for="minNum">시작 번호</label>
-            <input type="number" id="minNum" value="1">
-        </div>
-        <span style="font-size: 1.2rem; margin-top: 20px;">~</span>
-        <div class="input-box">
-            <label for="maxNum">끝 번호</label>
-            <input type="number" id="maxNum" value="10">
-        </div>
-    </div>
-
-    <label class="options">
-        <input type="checkbox" id="noDuplicate" checked> 중복 번호 제외하기
-    </label>
-
-    <div class="result-box" id="result">?</div>
-
-    <div class="buttons">
-        <button id="drawBtn" onclick="drawNumber()">번호 뽑기!</button>
-        <button id="resetBtn" onclick="resetHistory()">초기화</button>
-    </div>
-
-    <div class="history">
-        <strong>뽑힌 기록:</strong> <span id="count">(0개)</span>
-        <div id="historyList"></div>
-    </div>
-
-    <!-- 테마 편집 메뉴 -->
-    <div class="theme-section">
-        <button class="theme-toggle-btn" onclick="toggleThemeMenu()">🎨 배경 테마 편집</button>
-        <div class="theme-controls" id="themeControls">
-            <label class="file-upload-btn" for="bgInput">🖼️ 배경 사진 선택</label>
-            <input type="file" id="bgInput" accept="image/*" onchange="changeBackground(event)">
-            
-            <div class="slider-group">
-                <label for="opacitySlider">카드 불투명도: <span id="opacityVal">88%</span></label>
-                <input type="range" id="opacitySlider" min="30" max="100" value="88" oninput="changeOpacity(this.value)">
-            </div>
-
-            <button id="resetBgBtn" onclick="resetBackground()">기본 배경으로 되돌리기</button>
-        </div>
-    </div>
-</div>
-
-<script>
-    let drawnNumbers = [];
-
-    // 페이지 로드 시 저장된 테마 불러오기
-    window.addEventListener('DOMContentLoaded', () => {
-        const savedBg = localStorage.getItem('customBgImage');
-        const savedOpacity = localStorage.getItem('customCardOpacity');
-
-        if (savedBg) {
-            document.body.style.backgroundImage = `url(${savedBg})`;
-        }
-        if (savedOpacity) {
-            document.getElementById('opacitySlider').value = savedOpacity;
-            changeOpacity(savedOpacity);
-        }
-    });
-
-    function drawNumber() {
-        const minInput = parseInt(document.getElementById('minNum').value);
-        const maxInput = parseInt(document.getElementById('maxNum').value);
-        const noDuplicate = document.getElementById('noDuplicate').checked;
-        const resultBox = document.getElementById('result');
-
-        if (isNaN(minInput) || isNaN(maxInput)) {
-            alert('시작 번호와 끝 번호를 모두 입력해주세요!');
-            return;
-        }
-        if (minInput > maxInput) {
-            alert('시작 번호는 끝 번호보다 작거나 같아야 합니다!');
-            return;
-        }
-
-        const totalPossible = maxInput - minInput + 1;
-
-        if (noDuplicate) {
-            const drawnInRange = drawnNumbers.filter(num => num >= minInput && num <= maxInput);
-            if (drawnInRange.length >= totalPossible) {
-                alert('설정된 범위의 모든 번호를 다 뽑았습니다! 초기화를 눌러주세요.');
-                return;
-            }
-        }
-
-        let randomNum;
-        do {
-            randomNum = Math.floor(Math.random() * totalPossible) + minInput;
-        } while (noDuplicate && drawnNumbers.includes(randomNum));
-
-        resultBox.textContent = randomNum;
-        drawnNumbers.push(randomNum);
-        updateHistory();
-    }
-
-    function updateHistory() {
-        const historyList = document.getElementById('historyList');
-        const countSpan = document.getElementById('count');
-        
-        historyList.innerHTML = '';
-        drawnNumbers.forEach(num => {
-            const badge = document.createElement('span');
-            badge.className = 'badge';
-            badge.textContent = num;
-            historyList.appendChild(badge);
-        });
-        countSpan.textContent = `(${drawnNumbers.length}개)`;
-    }
-
-    function resetHistory() {
-        drawnNumbers = [];
-        document.getElementById('result').textContent = '?';
-        updateHistory();
-    }
-
-    /* 테마 편집 기능 */
-    function toggleThemeMenu() {
-        document.getElementById('themeControls').classList.toggle('open');
-    }
-
-    function changeBackground(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const imageUrl = e.target.result;
-            document.body.style.backgroundImage = `url(${imageUrl})`;
-            try {
-                localStorage.setItem('customBgImage', imageUrl);
-            } catch (err) {
-                console.warn('이미지 용량이 커서 자동 저장되지 않았습니다.');
-            }
-        };
-        reader.readAsDataURL(file);
-    }
-
-    function changeOpacity(val) {
-        const alpha = val / 100;
-        document.getElementById('mainCard').style.background = `rgba(255, 255, 255, ${alpha})`;
-        document.getElementById('opacityVal').textContent = `${val}%`;
-        localStorage.setItem('customCardOpacity', val);
-    }
-
-    function resetBackground() {
-        document.body.style.backgroundImage = '';
-        localStorage.removeItem('customBgImage');
-        document.getElementById('bgInput').value = '';
-        document.getElementById('opacitySlider').value = 88;
-        changeOpacity(88);
-    }
-</script>
-
-</body>
-</html>
+            width: 1
