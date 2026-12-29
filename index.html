@@ -6,7 +6,7 @@
     <title>랜덤 뽑기 & 킹피스 뽑기</title>
     <style>
         body {
-            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: #f4f6f8;
             background-size: cover;
             background-position: center;
@@ -18,10 +18,9 @@
             min-height: 100vh;
             margin: 0;
             color: #333;
-            transition: background-image 0.3s ease;
         }
         .container {
-            background: rgba(255, 255, 255, 0.88);
+            background: rgba(255, 255, 255, 0.9);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             padding: 2rem;
@@ -33,8 +32,6 @@
             margin: 20px 0;
             box-sizing: border-box;
         }
-
-        /* 상단 모드 전환 탭 */
         .mode-tabs {
             display: flex;
             gap: 8px;
@@ -53,14 +50,12 @@
             cursor: pointer;
             background: transparent;
             color: #555;
-            transition: all 0.2s;
         }
         .tab-btn.active {
-            background: white;
+            background: #fff;
             color: #2c3e50;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
         }
-
         h1 {
             margin-top: 0;
             font-size: 1.45rem;
@@ -91,13 +86,9 @@
             border-radius: 8px;
             text-align: center;
             outline: none;
-            background: rgba(255, 255, 255, 0.9);
+            background: #fff;
             width: 100%;
             box-sizing: border-box;
-            transition: border-color 0.2s;
-        }
-        input[type="number"]:focus {
-            border-color: #4a90e2;
         }
         .options {
             margin-bottom: 1.2rem;
@@ -116,14 +107,12 @@
             min-height: 110px;
             padding: 12px;
             display: flex;
-            flex-direction: column;
             justify-content: center;
             align-items: center;
-            background: rgba(248, 249, 250, 0.7);
+            background: rgba(248, 249, 250, 0.8);
             border-radius: 12px;
             border: 2px dashed #cbd5e1;
-            word-break: keep-all;
-            line-height: 1.3;
+            word-break: break-all;
         }
         .buttons {
             display: flex;
@@ -137,32 +126,19 @@
             border: none;
             border-radius: 8px;
             cursor: pointer;
-            transition: background-color 0.2s, transform 0.1s;
-        }
-        button:active {
-            transform: scale(0.98);
         }
         .draw-btn {
             background-color: #4a90e2;
             color: white;
         }
-        .draw-btn:hover {
-            background-color: #357abd;
-        }
         .kp-draw-btn {
             background-color: #e67e22;
             color: white;
-        }
-        .kp-draw-btn:hover {
-            background-color: #d35400;
         }
         .reset-btn {
             background-color: #e9ecef;
             color: #495057;
             flex: 0.4;
-        }
-        .reset-btn:hover {
-            background-color: #dee2e6;
         }
         .history {
             margin-top: 1.5rem;
@@ -200,12 +176,8 @@
             padding: 8px 12px;
             border-radius: 8px;
         }
-
-        /* 숨김 처리 */
         .section { display: none; }
         .section.active { display: block; }
-
-        /* 테마 편집 영역 */
         .theme-section {
             margin-top: 1.5rem;
             border-top: 1px solid rgba(0, 0, 0, 0.1);
@@ -221,9 +193,6 @@
             border: 1px solid rgba(0, 0, 0, 0.15);
             border-radius: 8px;
         }
-        .theme-toggle-btn:hover {
-            background: rgba(0, 0, 0, 0.05);
-        }
         .theme-controls {
             display: none;
             margin-top: 12px;
@@ -231,11 +200,9 @@
             padding: 12px;
             border-radius: 8px;
         }
-        .theme-controls.open {
-            display: block;
-        }
+        .theme-controls.open { display: block; }
         .file-upload-btn {
-            display: inline-block;
+            display: block;
             width: 100%;
             box-sizing: border-box;
             text-align: center;
@@ -248,28 +215,14 @@
             cursor: pointer;
             margin-bottom: 10px;
         }
-        .file-upload-btn:hover {
-            background: #2c3e50;
-        }
-        input[type="file"] {
-            display: none;
-        }
+        input[type="file"] { display: none; }
         .slider-group {
             margin: 10px 0;
             font-size: 0.85rem;
             color: #555;
         }
-        .slider-group input[type="range"] {
-            width: 100%;
-            margin-top: 5px;
-            cursor: pointer;
-        }
-        #bgStatus {
-            font-size: 0.8rem;
-            color: #2e7d32;
-            margin-top: 4px;
-            min-height: 16px;
-        }
+        .slider-group input[type="range"] { width: 100%; margin-top: 5px; }
+        #bgStatus { font-size: 0.8rem; color: #2e7d32; margin-top: 4px; min-height: 16px; }
         #resetBgBtn {
             width: 100%;
             padding: 8px;
@@ -278,269 +231,178 @@
             color: #c62828;
             margin-top: 5px;
         }
-        #resetBgBtn:hover {
-            background: #ffcdd2;
-        }
     </style>
 </head>
 <body>
 
 <div class="container" id="mainCard">
-    <!-- 모드 전환 버튼 -->
     <div class="mode-tabs">
-        <button class="tab-btn active" id="tabNumber" onclick="switchMode('number')">🎲 번호 뽑기</button>
-        <button class="tab-btn" id="tabKingPiece" onclick="switchMode('kingpiece')">⚔️ 킹피스 뽑기</button>
+        <button type="button" class="tab-btn active" id="tabNumber" onclick="switchMode('number')">🎲 번호 뽑기</button>
+        <button type="button" class="tab-btn" id="tabKingPiece" onclick="switchMode('kingpiece')">⚔️ 킹피스 뽑기</button>
     </div>
 
-    <!-- 1. 기본 번호 뽑기 섹션 -->
+    <!-- 1. 번호 뽑기 -->
     <div class="section active" id="numberSection">
         <h1>🎲 랜덤 번호 뽑기</h1>
-        
         <div class="input-group">
             <div class="input-box">
                 <label for="minNum">시작 번호</label>
-                <input type="number" id="minNum" value="1" step="1">
+                <input type="number" id="minNum" value="1">
             </div>
             <span style="font-size: 1.2rem; margin-top: 20px;">~</span>
             <div class="input-box">
                 <label for="maxNum">끝 번호</label>
-                <input type="number" id="maxNum" value="10" step="1">
+                <input type="number" id="maxNum" value="10">
             </div>
         </div>
-
         <label class="options">
             <input type="checkbox" id="noDuplicate" checked> 중복 번호 제외하기
         </label>
-
         <div class="result-box" id="result">?</div>
-
         <div class="buttons">
-            <button class="draw-btn" onclick="drawNumber()">번호 뽑기!</button>
-            <button class="reset-btn" onclick="resetHistory()">초기화</button>
+            <button type="button" class="draw-btn" onclick="drawNumber()">번호 뽑기!</button>
+            <button type="button" class="reset-btn" onclick="resetHistory()">초기화</button>
         </div>
-
         <div class="history">
             <strong>뽑힌 기록:</strong> <span id="count">(0개)</span>
             <div class="history-list" id="historyList"></div>
         </div>
     </div>
 
-    <!-- 2. 킹피스 아이템 뽑기 섹션 (버튼을 눌러야만 표시됨) -->
+    <!-- 2. 킹피스 뽑기 -->
     <div class="section" id="kingPieceSection">
         <h1>⚔️ 킹피스 아이템 뽑기</h1>
-
-        <div class="item-preview">
-            목록: 해지, 니드호그, 용용, 전설열매, 피닉스의 눈물
-        </div>
-
+        <div class="item-preview">목록: 해지, 니드호그, 용용, 전설열매, 피닉스의 눈물</div>
         <label class="options">
             <input type="checkbox" id="kpNoDuplicate" checked> 중복 아이템 제외하기
         </label>
-
         <div class="result-box" id="kpResult" style="font-size: 2rem; color: #e67e22;">?</div>
-
         <div class="buttons">
-            <button class="kp-draw-btn" onclick="drawKingPiece()">아이템 뽑기!</button>
-            <button class="reset-btn" onclick="resetKingPiece()">초기화</button>
+            <button type="button" class="kp-draw-btn" onclick="drawKingPiece()">아이템 뽑기!</button>
+            <button type="button" class="reset-btn" onclick="resetKingPiece()">초기화</button>
         </div>
-
         <div class="history">
             <strong>뽑힌 아이템:</strong> <span id="kpCount">(0개)</span>
             <div class="history-list" id="kpHistoryList"></div>
         </div>
     </div>
 
-    <!-- 테마 편집 메뉴 (공통) -->
+    <!-- 테마 편집 -->
     <div class="theme-section">
-        <button class="theme-toggle-btn" onclick="toggleThemeMenu()">🎨 배경 테마 편집</button>
+        <button type="button" class="theme-toggle-btn" onclick="toggleThemeMenu()">🎨 배경 테마 편집</button>
         <div class="theme-controls" id="themeControls">
             <label class="file-upload-btn" for="bgInput">🖼️ 배경 사진 선택</label>
             <input type="file" id="bgInput" accept="image/*" onchange="changeBackground(event)">
             <div id="bgStatus"></div>
-            
             <div class="slider-group">
-                <label for="opacitySlider">카드 불투명도: <span id="opacityVal">88%</span></label>
-                <input type="range" id="opacitySlider" min="30" max="100" value="88" oninput="changeOpacity(this.value)">
+                <label for="opacitySlider">카드 불투명도: <span id="opacityVal">90%</span></label>
+                <input type="range" id="opacitySlider" min="30" max="100" value="90" oninput="changeOpacity(this.value)">
             </div>
-
-            <button id="resetBgBtn" onclick="resetBackground()">기본 배경으로 되돌리기</button>
+            <button type="button" id="resetBgBtn" onclick="resetBackground()">기본 배경으로 되돌리기</button>
         </div>
     </div>
 </div>
 
 <script>
-    /* 탭 전환 로직 */
     function switchMode(mode) {
-        const numberSection = document.getElementById('numberSection');
-        const kpSection = document.getElementById('kingPieceSection');
-        const tabNumber = document.getElementById('tabNumber');
-        const tabKp = document.getElementById('tabKingPiece');
-
-        if (mode === 'number') {
-            numberSection.classList.add('active');
-            kpSection.classList.remove('active');
-            tabNumber.classList.add('active');
-            tabKp.classList.remove('active');
-        } else {
-            numberSection.classList.remove('active');
-            kpSection.classList.add('active');
-            tabNumber.classList.remove('active');
-            tabKp.classList.add('active');
-        }
+        document.getElementById('numberSection').classList.toggle('active', mode === 'number');
+        document.getElementById('kingPieceSection').classList.toggle('active', mode === 'kingpiece');
+        document.getElementById('tabNumber').classList.toggle('active', mode === 'number');
+        document.getElementById('tabKingPiece').classList.toggle('active', mode === 'kingpiece');
     }
 
-    /* =========================
-       1. 숫자 뽑기 로직
-    ========================== */
-    let drawnNumbers = [];
-    let drawnSet = new Set();
-
-    function getRandomBigInt(min, max) {
-        const range = max - min + 1n;
-        const bits = range.toString(2).length;
-        const bytes = Math.ceil(bits / 8);
-        const maxVal = (1n << BigInt(bytes * 8));
-        const limit = maxVal - (maxVal % range);
-        const buffer = new Uint8Array(bytes);
-
-        let rand;
-        do {
-            crypto.getRandomValues(buffer);
-            rand = 0n;
-            for (const byte of buffer) {
-                rand = (rand << 8n) + BigInt(byte);
-            }
-        } while (rand >= limit);
-
-        return min + (rand % range);
-    }
-
+    // 1. 번호 뽑기
+    var drawnNumbers = [];
     function drawNumber() {
-        const minStr = document.getElementById('minNum').value.trim();
-        const maxStr = document.getElementById('maxNum').value.trim();
-        const noDuplicate = document.getElementById('noDuplicate').checked;
-        const resultBox = document.getElementById('result');
+        var minVal = parseInt(document.getElementById('minNum').value, 10);
+        var maxVal = parseInt(document.getElementById('maxNum').value, 10);
+        var noDuplicate = document.getElementById('noDuplicate').checked;
+        var resultBox = document.getElementById('result');
 
-        if (minStr === '' || maxStr === '') {
+        if (isNaN(minVal) || isNaN(maxVal)) {
             alert('시작 번호와 끝 번호를 모두 입력해주세요!');
             return;
         }
-
-        let minBig, maxBig;
-        try {
-            minBig = BigInt(minStr);
-            maxBig = BigInt(maxStr);
-        } catch (e) {
-            alert('정수만 입력해주세요!');
-            return;
-        }
-
-        if (minBig > maxBig) {
+        if (minVal > maxVal) {
             alert('시작 번호는 끝 번호보다 작거나 같아야 합니다!');
             return;
         }
 
-        const totalPossible = maxBig - minBig + 1n;
-
+        var total = maxVal - minVal + 1;
         if (noDuplicate) {
-            let drawnInRangeCount = 0n;
-            for (const numStr of drawnSet) {
-                const n = BigInt(numStr);
-                if (n >= minBig && n <= maxBig) {
-                    drawnInRangeCount++;
-                }
-            }
-            if (drawnInRangeCount >= totalPossible) {
+            var countInRange = drawnNumbers.filter(function(n) { return n >= minVal && n <= maxVal; }).length;
+            if (countInRange >= total) {
                 alert('설정된 범위의 모든 번호를 다 뽑았습니다! 초기화를 눌러주세요.');
                 return;
             }
         }
 
-        let randomNum, randomStr;
+        var randNum;
         do {
-            randomNum = getRandomBigInt(minBig, maxBig);
-            randomStr = randomNum.toString();
-        } while (noDuplicate && drawnSet.has(randomStr));
+            randNum = Math.floor(Math.random() * total) + minVal;
+        } while (noDuplicate && drawnNumbers.indexOf(randNum) !== -1);
 
-        if (randomStr.length > 15) resultBox.style.fontSize = '1.8rem';
-        else if (randomStr.length > 9) resultBox.style.fontSize = '2.5rem';
-        else if (randomStr.length > 5) resultBox.style.fontSize = '3.2rem';
-        else resultBox.style.fontSize = '4rem';
+        var str = String(randNum);
+        resultBox.style.fontSize = str.length > 9 ? '2rem' : (str.length > 5 ? '3rem' : '4rem');
+        resultBox.textContent = str;
 
-        resultBox.textContent = randomStr;
-        drawnNumbers.push(randomStr);
-        drawnSet.add(randomStr);
+        drawnNumbers.push(randNum);
         updateHistory();
     }
 
     function updateHistory() {
-        const historyList = document.getElementById('historyList');
-        const countSpan = document.getElementById('count');
-        historyList.innerHTML = '';
-        drawnNumbers.forEach(num => {
-            const badge = document.createElement('span');
+        var list = document.getElementById('historyList');
+        list.innerHTML = '';
+        drawnNumbers.forEach(function(num) {
+            var badge = document.createElement('span');
             badge.className = 'badge';
             badge.textContent = num;
-            historyList.appendChild(badge);
+            list.appendChild(badge);
         });
-        countSpan.textContent = `(${drawnNumbers.length}개)`;
+        document.getElementById('count').textContent = '(' + drawnNumbers.length + '개)';
     }
 
     function resetHistory() {
         drawnNumbers = [];
-        drawnSet.clear();
-        const resultBox = document.getElementById('result');
+        var resultBox = document.getElementById('result');
         resultBox.textContent = '?';
         resultBox.style.fontSize = '4rem';
         updateHistory();
     }
 
-    /* =========================
-       2. 킹피스 아이템 뽑기 로직
-    ========================== */
-    const kingPieceItems = [
-        '해지',
-        '니드호그',
-        '용용',
-        '전설열매',
-        '피닉스의 눈물'
-    ];
-
-    let kpDrawnItems = [];
+    // 2. 킹피스 뽑기
+    var kingPieceItems = ['해지', '니드호그', '용용', '전설열매', '피닉스의 눈물'];
+    var kpDrawnItems = [];
 
     function drawKingPiece() {
-        const noDuplicate = document.getElementById('kpNoDuplicate').checked;
-        const resultBox = document.getElementById('kpResult');
+        var noDuplicate = document.getElementById('kpNoDuplicate').checked;
+        var resultBox = document.getElementById('kpResult');
 
-        const availablePool = noDuplicate
-            ? kingPieceItems.filter(item => !kpDrawnItems.includes(item))
+        var pool = noDuplicate
+            ? kingPieceItems.filter(function(item) { return kpDrawnItems.indexOf(item) === -1; })
             : kingPieceItems;
 
-        if (availablePool.length === 0) {
+        if (pool.length === 0) {
             alert('모든 아이템을 다 뽑았습니다! 초기화를 눌러주세요.');
             return;
         }
 
-        const randomIndex = Math.floor(Math.random() * availablePool.length);
-        const picked = availablePool[randomIndex];
-
+        var picked = pool[Math.floor(Math.random() * pool.length)];
         resultBox.textContent = picked;
         kpDrawnItems.push(picked);
         updateKpHistory();
     }
 
     function updateKpHistory() {
-        const list = document.getElementById('kpHistoryList');
-        const count = document.getElementById('kpCount');
+        var list = document.getElementById('kpHistoryList');
         list.innerHTML = '';
-
-        kpDrawnItems.forEach(item => {
-            const badge = document.createElement('span');
+        kpDrawnItems.forEach(function(item) {
+            var badge = document.createElement('span');
             badge.className = 'badge kp-badge';
             badge.textContent = item;
             list.appendChild(badge);
         });
-        count.textContent = `(${kpDrawnItems.length}개)`;
+        document.getElementById('kpCount').textContent = '(' + kpDrawnItems.length + '개)';
     }
 
     function resetKingPiece() {
@@ -549,21 +411,20 @@
         updateKpHistory();
     }
 
-    /* =========================
-       3. 테마 편집 기능 (공통)
-    ========================== */
-    window.addEventListener('DOMContentLoaded', () => {
-        const savedBg = localStorage.getItem('customBgImage');
-        const savedOpacity = localStorage.getItem('customCardOpacity');
-
-        if (savedBg) {
-            document.body.style.backgroundImage = `url(${savedBg})`;
-            document.getElementById('bgStatus').textContent = '저장된 배경이 적용되어 있습니다.';
-        }
-        if (savedOpacity) {
-            document.getElementById('opacitySlider').value = savedOpacity;
-            changeOpacity(savedOpacity);
-        }
+    // 3. 테마 편집
+    window.addEventListener('DOMContentLoaded', function() {
+        try {
+            var savedBg = localStorage.getItem('customBgImage');
+            var savedOpacity = localStorage.getItem('customCardOpacity');
+            if (savedBg) {
+                document.body.style.backgroundImage = 'url(' + savedBg + ')';
+                document.getElementById('bgStatus').textContent = '저장된 배경이 적용되어 있습니다.';
+            }
+            if (savedOpacity) {
+                document.getElementById('opacitySlider').value = savedOpacity;
+                changeOpacity(savedOpacity);
+            }
+        } catch (e) {}
     });
 
     function toggleThemeMenu() {
@@ -571,44 +432,34 @@
     }
 
     function changeBackground(event) {
-        const file = event.target.files[0];
-        const statusEl = document.getElementById('bgStatus');
+        var file = event.target.files[0];
+        var statusEl = document.getElementById('bgStatus');
         if (!file) return;
 
-        const reader = new FileReader();
+        var reader = new FileReader();
         reader.onload = function(e) {
-            const img = new Image();
+            var img = new Image();
             img.onload = function() {
-                const canvas = document.createElement('canvas');
-                const maxDim = 1600;
-                let width = img.width;
-                let height = img.height;
-
-                if (width > maxDim || height > maxDim) {
-                    if (width > height) {
-                        height = Math.round((height * maxDim) / width);
-                        width = maxDim;
-                    } else {
-                        width = Math.round((width * maxDim) / height);
-                        height = maxDim;
-                    }
+                var canvas = document.createElement('canvas');
+                var maxDim = 1600;
+                var w = img.width;
+                var h = img.height;
+                if (w > maxDim || h > maxDim) {
+                    if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                    else { w = Math.round((w * maxDim) / h); h = maxDim; }
                 }
-
-                canvas.width = width;
-                canvas.height = height;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, width, height);
-
-                const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-                document.body.style.backgroundImage = `url(${compressedDataUrl})`;
-
+                canvas.width = w;
+                canvas.height = h;
+                canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                var dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                document.body.style.backgroundImage = 'url(' + dataUrl + ')';
                 try {
-                    localStorage.setItem('customBgImage', compressedDataUrl);
+                    localStorage.setItem('customBgImage', dataUrl);
                     statusEl.style.color = '#2e7d32';
-                    statusEl.textContent = '배경이 저장되었습니다! (새로고침해도 유지됨)';
+                    statusEl.textContent = '배경이 저장되었습니다!';
                 } catch (err) {
                     statusEl.style.color = '#c62828';
-                    statusEl.textContent = '현재 화면에 적용됨 (용량이 커서 자동 저장은 생략됨)';
+                    statusEl.textContent = '현재 화면에 적용됨 (용량 초과로 저장 생략)';
                 }
             };
             img.src = e.target.result;
@@ -617,19 +468,18 @@
     }
 
     function changeOpacity(val) {
-        const alpha = val / 100;
-        document.getElementById('mainCard').style.background = `rgba(255, 255, 255, ${alpha})`;
-        document.getElementById('opacityVal').textContent = `${val}%`;
-        localStorage.setItem('customCardOpacity', val);
+        document.getElementById('mainCard').style.background = 'rgba(255, 255, 255, ' + (val / 100) + ')';
+        document.getElementById('opacityVal').textContent = val + '%';
+        try { localStorage.setItem('customCardOpacity', val); } catch (e) {}
     }
 
     function resetBackground() {
         document.body.style.backgroundImage = '';
-        localStorage.removeItem('customBgImage');
+        try { localStorage.removeItem('customBgImage'); } catch (e) {}
         document.getElementById('bgInput').value = '';
         document.getElementById('bgStatus').textContent = '';
-        document.getElementById('opacitySlider').value = 88;
-        changeOpacity(88);
+        document.getElementById('opacitySlider').value = 90;
+        changeOpacity(90);
     }
 </script>
 
